@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pselect-httpd</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+<h1>pselect-httpd</h1>
+
+<h2>Архитектура</h2>
+<ul>
+<li>Мастер-процесс создаёт прослушивающий сокет, порождает рабочие процессы вызовом
+<code>fork()</code>, перезапускает аварийно завершившиеся и останавливает их по SIGTERM.</li>
+<li>Каждый рабочий процесс обслуживает свои соединения одним вызовом <code>pselect()</code>.</li>
+<li>Прослушивающий сокет ожидает только процесс, владеющий правом приёма; право передаётся
+наименее загруженному процессу через разделяемую память и сигнал SIGUSR1.</li>
+</ul>
+
+<h2>Возможности</h2>
+<ul>
+<li>Методы GET и HEAD, постоянные соединения, конвейерные запросы.</li>
+<li>Коды 200, 400, 403, 404, 405, 414, 431, 500, 503, 505.</li>
+<li>Защита от выхода за каталог документов, скрытые файлы и листинг каталогов запрещены.</li>
+<li>Журнал событий с ротацией по SIGHUP.</li>
+</ul>
+
+<h2>Запуск</h2>
+<pre>./httpd -p 8080 -r ./www -w 4 -l server.log</pre>
+<table>
+<tr><th>Ключ</th><th>Назначение</th></tr>
+<tr><td><code>-p PORT</code></td><td>порт</td></tr>
+<tr><td><code>-r DIR</code></td><td>каталог документов</td></tr>
+<tr><td><code>-w N</code></td><td>число рабочих процессов</td></tr>
+<tr><td><code>-c N</code></td><td>предел числа соединений</td></tr>
+<tr><td><code>-T SEC</code></td><td>тайм-аут бездействия</td></tr>
+<tr><td><code>-l FILE</code></td><td>файл журнала</td></tr>
+</table>
+
+<h2>Тестовые файлы</h2>
+<p>
+<a href="/test/1k.bin">1 КиБ</a> ·
+<a href="/test/100k.bin">100 КиБ</a> ·
+<a href="/test/1m.bin">1 МиБ</a> ·
+<a href="/test/10m.bin">10 МиБ</a> ·
+<a href="/test/128m.bin">128 МиБ</a> ·
+<a href="/missing.html">404</a> ·
+<a href="/test/forbidden.txt">403</a>
+</p>
+</main>
+</body>
+</html>
